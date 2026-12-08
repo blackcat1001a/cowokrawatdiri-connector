@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="CowokRawatDiri Connector — alat pribadi pemilik akun TikTok @cowokrawatdiri untuk mengelola akunnya sendiri lewat API resmi TikTok." />
+    <link rel="icon" href="data:," />
+    <title>CowokRawatDiri Connector</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f5;
+        --surface: #ffffff;
+        --ink: #14201c;
+        --ink-soft: #44534e;
+        --line: #d8e0dc;
+        --accent: #0e7a5f;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3f2ec;
+        --code-bg: #0f1a16;
+        --code-ink: #7df0c8;
+        --danger-bg: #fdeeee;
+        --danger-ink: #8f1d1d;
+        --danger-line: #f0bcbc;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1210;
+          --surface: #161d1a;
+          --ink: #e8efec;
+          --ink-soft: #a7b5af;
+          --line: #2b3833;
+          --accent: #2fbf97;
+          --accent-ink: #06231a;
+          --accent-soft: #173129;
+          --code-bg: #05080a;
+          --code-ink: #7df0c8;
+          --danger-bg: #33181a;
+          --danger-ink: #ffb4b4;
+          --danger-line: #5c2b2e;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        padding: 0 0 max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 40px 20px 56px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 5px 12px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 14px;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 30px 0 8px;
+      }
+      p { margin: 0 0 14px; }
+      .lead { font-size: 1.06rem; color: var(--ink-soft); }
+      .handle { font-weight: 700; color: var(--ink); white-space: nowrap; }
+      ul { margin: 0 0 14px; padding-left: 1.25rem; }
+      li { margin-bottom: 6px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin-top: 24px;
+      }
+      .card h2:first-child { margin-top: 0; }
+      .links {
+        display: grid;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      @media (min-width: 520px) {
+        .links { grid-template-columns: 1fr 1fr; }
+      }
+      a.doc-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 56px;
+        padding: 14px 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a.doc-link:active { border-color: var(--accent); }
+      a.doc-link .arrow { color: var(--accent); font-weight: 700; }
+      a.back-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 4px;
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .meta {
+        margin-top: 32px;
+        font-size: 0.88rem;
+        color: var(--ink-soft);
+      }
+      /* Callback */
+      .code-box {
+        background: var(--code-bg);
+        border-radius: var(--radius);
+        padding: 22px 18px;
+        margin: 20px 0 16px;
+        text-align: center;
+      }
+      .code-box code {
+        display: block;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: clamp(1.3rem, 6vw, 1.9rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--code-ink);
+        overflow-wrap: anywhere;
+        word-break: break-all;
+        line-height: 1.35;
+      }
+      .code-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      button.copy-btn {
+        display: block;
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 20px;
+        border: 0;
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.copy-btn:active { filter: brightness(0.92); }
+      .copy-status {
+        min-height: 1.5em;
+        margin: 10px 0 0;
+        text-align: center;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .state-box {
+        margin-top: 22px;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        background: var(--surface);
+      }
+      .state-box code {
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+        overflow-wrap: anywhere;
+        word-break: break-all;
+      }
+      .error-box {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-line);
+        color: var(--danger-ink);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .error-box p { margin-bottom: 6px; }
+      .error-box code {
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+        overflow-wrap: anywhere;
+        word-break: break-all;
+        font-weight: 700;
+      }
+      .steps { counter-reset: step; list-style: none; padding-left: 0; }
+      .steps li {
+        counter-increment: step;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .steps li::before {
+        content: counter(step);
+        flex: 0 0 auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ============ HALAMAN UTAMA ============ -->
+      <section id="view-home">
+        <span class="tag">Alat pribadi · TikTok API</span>
+        <h1>CowokRawatDiri Connector</h1>
+        <p class="lead">
+          Alat pribadi milik pemilik akun TikTok <span class="handle">@cowokrawatdiri</span> —
+          akun kreator perawatan pria (men&rsquo;s grooming) dan affiliate.
+        </p>
+        <p>
+          Aplikasi ini dipakai pemilik akun untuk mengelola akunnya sendiri lewat API resmi TikTok:
+        </p>
+        <ul>
+          <li>Membaca profil dan statistik akun sendiri.</li>
+          <li>Melihat daftar video sendiri.</li>
+          <li>Memposting video <strong>hanya dengan persetujuan pemilik akun</strong> — tidak ada posting otomatis tanpa izin.</li>
+        </ul>
+        <p>
+          Aplikasi ini tidak dipakai untuk akun orang lain, tidak dibuka untuk publik,
+          dan tidak mengumpulkan atau menjual data siapa pun.
+        </p>
+        <nav class="links" aria-label="Dokumen">
+          <a class="doc-link" href="?page=terms">Terms of Service <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="doc-link" href="?page=privacy">Privacy Policy <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </nav>
+        <p class="meta">CowokRawatDiri Connector &middot; untuk akun @cowokrawatdiri</p>
+      </section>
+
+      <!-- ============ HALAMAN CALLBACK ============ -->
+      <section id="view-callback" hidden>
+        <span class="tag">Otorisasi TikTok</span>
+
+        <div id="callback-success">
+          <h1>Kode otorisasi Anda</h1>
+          <p class="lead">Koneksi ke TikTok berhasil disetujui. Selesaikan dengan langkah berikut:</p>
+          <ol class="steps">
+            <li><span>Salin kode otorisasi di bawah ini.</span></li>
+            <li><span>Kirim kode tersebut ke asisten AI Anda.</span></li>
+            <li><span>Asisten akan menukarnya menjadi akses ke akun @cowokrawatdiri.</span></li>
+          </ol>
+          <div class="code-box">
+            <div class="code-label" style="color:#8fa8a0;">Kode otorisasi</div>
+            <code id="auth-code"></code>
+          </div>
+          <button type="button" class="copy-btn" id="copy-btn">Salin kode</button>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+          <div class="state-box" id="state-box" hidden>
+            <div class="code-label">State</div>
+            <code id="state-value"></code>
+          </div>
+          <p class="meta">
+            Kode ini hanya berlaku sebentar dan hanya bisa dipakai sekali. Jangan bagikan ke siapa pun
+            selain asisten AI Anda.
+          </p>
+        </div>
+
+        <div id="callback-error" hidden>
+          <h1>Otorisasi tidak selesai</h1>
+          <p class="lead">TikTok mengembalikan pesan error berikut:</p>
+          <div class="error-box">
+            <p><code id="error-value"></code></p>
+            <p id="error-desc" hidden></p>
+          </div>
+          <div class="state-box" id="error-state-box" hidden>
+            <div class="code-label">State</div>
+            <code id="error-state-value"></code>
+          </div>
+          <p>
+            Coba ulangi proses koneksi dari awal. Jika error terus muncul, sampaikan pesan error
+            di atas ke asisten AI Anda.
+          </p>
+        </div>
+
+        <p><a class="back-link" href="./">&larr; Kembali ke halaman utama</a></p>
+      </section>
+
+      <!-- ============ TERMS OF SERVICE ============ -->
+      <section id="view-terms" hidden>
+        <span class="tag">Dokumen</span>
+        <h1>Terms of Service</h1>
+        <p class="lead">Syarat penggunaan CowokRawatDiri Connector.</p>
+
+        <h2>1. Tentang aplikasi ini</h2>
+        <p>
+          CowokRawatDiri Connector adalah alat pribadi yang dibuat dan dipakai oleh pemilik akun
+          TikTok <span class="handle">@cowokrawatdiri</span> untuk mengelola akunnya sendiri.
+          Aplikasi ini bukan layanan publik dan tidak ditawarkan kepada pengguna lain.
+        </p>
+
+        <h2>2. Hanya untuk akun pemilik</h2>
+        <p>
+          Aplikasi ini hanya terhubung ke satu akun, yaitu akun pemiliknya sendiri. Aplikasi ini
+          tidak mengakses, membaca, atau mengelola akun TikTok milik orang lain.
+        </p>
+
+        <h2>3. Penggunaan API resmi TikTok</h2>
+        <p>
+          Aplikasi ini hanya memakai API resmi TikTok (Login Kit, Display API, dan Content Posting
+          API) dan hanya bekerja setelah pemilik akun memberikan izin lewat proses otorisasi TikTok.
+          Video hanya diposting dengan persetujuan pemilik akun.
+        </p>
+
+        <h2>4. Data</h2>
+        <p>
+          Aplikasi ini tidak mengumpulkan, menyimpan, atau menjual data pengguna. Data yang dibaca
+          lewat API hanyalah profil, statistik, dan video milik akun pemilik sendiri, sebatas yang
+          diperlukan untuk mengelola akun tersebut.
+        </p>
+
+        <h2>5. Tanggung jawab</h2>
+        <p>
+          Pemilik akun bertanggung jawab atas seluruh konten yang diposting melalui aplikasi ini
+          dan wajib mematuhi Ketentuan Layanan serta Pedoman Komunitas TikTok. Aplikasi ini
+          disediakan apa adanya (&ldquo;as is&rdquo;) untuk keperluan pribadi pemiliknya.
+        </p>
+
+        <h2>6. Perubahan dan penghentian</h2>
+        <p>
+          Pemilik dapat mengubah atau menghentikan aplikasi ini kapan saja, dan dapat mencabut
+          aksesnya ke akun TikTok kapan saja dari pengaturan TikTok.
+        </p>
+
+        <p class="meta">Terakhir diperbarui: 8 Desember 2026</p>
+        <p><a class="back-link" href="./">&larr; Kembali ke halaman utama</a></p>
+      </section>
+
+      <!-- ============ PRIVACY POLICY ============ -->
+      <section id="view-privacy" hidden>
+        <span class="tag">Dokumen</span>
+        <h1>Privacy Policy</h1>
+        <p class="lead">Kebijakan privasi CowokRawatDiri Connector.</p>
+
+        <h2>Data apa yang diakses</h2>
+        <p>
+          Lewat API resmi TikTok, aplikasi ini hanya mengakses data milik akun pemiliknya sendiri,
+          <span class="handle">@cowokrawatdiri</span>: informasi profil dasar, statistik akun,
+          dan daftar video. Aplikasi ini tidak mengakses data akun TikTok lain atau data orang lain.
+        </p>
+
+        <h2>Tidak ada penyimpanan di server</h2>
+        <p>
+          Aplikasi ini tidak menyimpan data pribadi di server. Halaman web ini bersifat statis dan
+          tidak memiliki basis data. Kode otorisasi yang tampil di halaman callback hanya ditampilkan
+          di peramban pemilik akun dan tidak dikirim atau disimpan oleh halaman ini.
+        </p>
+
+        <h2>Token akses</h2>
+        <p>
+          Token akses yang diperoleh dari proses otorisasi TikTok hanya dipakai untuk akun pemilik
+          sendiri, sebatas izin (scope) yang disetujui pemilik saat otorisasi. Token tidak dibagikan,
+          dijual, atau dipakai untuk keperluan lain.
+        </p>
+
+        <h2>Tidak ada pelacakan dan tidak ada pihak ketiga</h2>
+        <p>
+          Halaman ini tidak memakai cookie, alat analitik, iklan, atau pelacak pihak ketiga, dan
+          tidak membagikan data apa pun kepada pihak ketiga.
+        </p>
+
+        <h2>Mencabut akses</h2>
+        <p>
+          Pemilik akun dapat mencabut akses aplikasi ini kapan saja dari pengaturan TikTok
+          (Pengaturan &rarr; Keamanan dan izin &rarr; Aplikasi dan layanan). Setelah dicabut,
+          aplikasi tidak lagi dapat mengakses akun sampai pemilik memberikan izin baru.
+        </p>
+
+        <p class="meta">Terakhir diperbarui: 8 Desember 2026</p>
+        <p><a class="back-link" href="./">&larr; Kembali ke halaman utama</a></p>
+      </section>
+
+    </main>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get("code");
+        var error = params.get("error");
+        var errorDesc = params.get("error_description");
+        var state = params.get("state");
+        var page = params.get("page");
+
+        var views = {
+          home: document.getElementById("view-home"),
+          callback: document.getElementById("view-callback"),
+          terms: document.getElementById("view-terms"),
+          privacy: document.getElementById("view-privacy")
+        };
+
+        function show(name) {
+          Object.keys(views).forEach(function (key) {
+            views[key].hidden = key !== name;
+          });
+        }
+
+        if (code || error) {
+          show("callback");
+          document.title = "Kode Otorisasi — CowokRawatDiri Connector";
+          if (error) {
+            document.getElementById("callback-success").hidden = true;
+            document.getElementById("callback-error").hidden = false;
+            document.getElementById("error-value").textContent = error;
+            if (errorDesc) {
+              var descEl = document.getElementById("error-desc");
+              descEl.textContent = errorDesc;
+              descEl.hidden = false;
+            }
+            if (state) {
+              document.getElementById("error-state-box").hidden = false;
+              document.getElementById("error-state-value").textContent = state;
+            }
+            if (code) {
+              // TikTok jarang mengirim code bersama error, tapi tampilkan juga agar tidak hilang.
+              var errBox = document.querySelector(".error-box");
+              var p = document.createElement("p");
+              var c = document.createElement("code");
+              c.textContent = code;
+              p.appendChild(document.createTextNode("Kode yang diterima: "));
+              p.appendChild(c);
+              errBox.appendChild(p);
+            }
+          } else {
+            document.getElementById("auth-code").textContent = code;
+            if (state) {
+              document.getElementById("state-box").hidden = false;
+              document.getElementById("state-value").textContent = state;
+            }
+          }
+        } else if (page === "terms") {
+          show("terms");
+          document.title = "Terms of Service — CowokRawatDiri Connector";
+        } else if (page === "privacy") {
+          show("privacy");
+          document.title = "Privacy Policy — CowokRawatDiri Connector";
+        } else {
+          show("home");
+        }
+
+        var copyBtn = document.getElementById("copy-btn");
+        var copyStatus = document.getElementById("copy-status");
+        copyBtn.addEventListener("click", function () {
+          var text = document.getElementById("auth-code").textContent;
+          function done(ok) {
+            copyStatus.textContent = ok
+              ? "Kode tersalin. Sekarang kirim kode ini ke asisten AI Anda."
+              : "Gagal menyalin otomatis — tekan dan tahan kode di atas untuk menyalinnya manual.";
+            if (ok) copyBtn.textContent = "Sudah tersalin — salin lagi";
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+          } else {
+            fallback();
+          }
+          function fallback() {
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = text;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              var ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+              done(ok);
+            } catch (e) {
+              done(false);
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
